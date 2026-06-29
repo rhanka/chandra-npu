@@ -132,3 +132,29 @@ PDF/image → rendu tuiles → préprocess (resize/normalize/patchify)   [Rust]
 ## 10. Journal d'itérations (loop, publié sur `main`)
 
 - **It. 1 (2026-06-29)** — init repo, spec, scaffold, double-revue, premier push public.
+- **It. 2 (2026-06-29)** — revue adversariale Claude : **prémisse invalidée** (cf. §11), vérifiée sur `/opt/fastflowlm`. Direction en revalidation (décision Track A/B).
+
+---
+
+## 11. ADDENDUM (2026-06-29) — Correction de prémisse (revue adversariale + vérif sol)
+
+⚠️ **La prémisse centrale (§0, §9, D6, R1) est FAUSSE.** Vérification directe sur l'install live `/opt/fastflowlm` :
+
+FastFlowLM exécute **déjà** un encodeur vision **Qwen3.5-VL sur ce NPU XDNA 2**, pour la famille d'architecture exacte de Chandra 2 :
+- `libqwen3_5vl_npu.so` (live, 2,4 MB) : symboles `Qwen3_5VLImageEncoder::{encode, init_weights(SafeTensors&)}`, `gen_mha_vision_attention(...Qwen3_5VLImageEncoder*)`, `conv3d_patch_embed` (+ `_avx512*`), `apply_rotary_pos_emb_vision_inplace`.
+- xclbins : `Qwen3.5-4B-NPU2/{vision_mm, vision_attn, GateDeltaNet_prefill}.xclbin` (+ `Qwen3-VL-4B`, `Qwen2.5-VL-3B` avec `vision_window_attention`).
+- `model_list.json` : famille `qwen3.5`, `"vlm": true`, variants 0.8B/2B/4B, poids `vision_weight.q4nx`.
+
+**Conséquences vérifiées :**
+1. Le travail kernel « make-or-break » (L1) **existe déjà** — mais en **binaire fermé** (xclbins + `.so`, pas de source).
+2. Le décodeur Qwen3.5 est un **hybride GatedDeltaNet/SSM** (symboles `linear_attn`, `ssm_*`, `GateDeltaNet_prefill.xclbin`) — plus dur qu'un décodeur transformer standard (L2 sous-estimé).
+3. **« 100 % NPU / 0 fallback CPU » (gate L5) est irréaliste** : la référence FLM garde `conv3d_patch_embed` et la RoPE vision **sur CPU/AVX-512**. → remplacer par une **cible de couverture mesurée**.
+4. **Contradiction de licence** : impossible de publier en Apache-2.0 une lib embarquant les `.so`/xclbins fermés de FLM (licence FLM à vérifier).
+5. **Oracle candle = piège multi-mois + circularité** : candle ne couvre ni Qwen3.5-VL ni GatedDeltaNet ; l'API ne fournit pas d'activations par-tenseur → gate L0 non vérifiable en l'état. *Mitigation proposée :* assouplir D4 en « pas de Python dans l'artefact livré » pour autoriser **une** capture de fixtures dorées (quarantaine, reproductible) depuis HF transformers.
+
+**Re-séquencement recommandé (spikes les moins chers d'abord) :**
+- **S0 (≈1 j)** : `flm run` un Qwen3.x-VL sur une image → prouve la vision-sur-NPU aujourd'hui + donne une référence gratuite.
+- **S1 (≈1-2 j)** : spike toolchain MLIR-AIE (build 1 GEMM, run via XRT sur `/dev/accel0`).
+- **S2 (≈2-3 j)** : porter les poids fine-tunés Chandra 2 → `q4nx` via `Qwen3_5VLImageEncoder::init_weights(SafeTensors&)`.
+
+**→ Décision projet requise (Track A vs B) — voir conversation.** Codex GPT-5.5 (xhigh) encore en cours, sera intégré dès réception.
