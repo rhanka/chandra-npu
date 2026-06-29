@@ -1,0 +1,12 @@
+{
+  "name": "@chandra-npu/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI-compatible OCR server for chandra-npu (Chandra 2 on the XDNA2 NPU).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "node --experimental-strip-types --watch src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts"
+  }
+}

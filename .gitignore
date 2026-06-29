@@ -1,0 +1,25 @@
+# Rust
+/target
+**/target
+Cargo.lock
+
+# Node / TS
+node_modules
+dist
+*.tsbuildinfo
+
+# Model weights & artifacts (never commit — large, licensed)
+/models
+/weights
+*.safetensors
+*.gguf
+
+# Build / native
+*.so
+*.o
+*.xclbin
+
+# Scratch / local
+.env
+.DS_Store
+/tmp

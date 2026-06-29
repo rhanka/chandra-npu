@@ -1,0 +1,10 @@
+[package]
+name = "chandra-oracle"
+description = "Python-free numerical reference (candle, CPU) for Chandra 2: validates the XDNA2 kernels against a trusted forward pass."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# candle deps added in L0 once the Rust toolchain + crates.io fetch are verified.
+[dependencies]

@@ -1,0 +1,10 @@
+{
+  "name": "chandra-npu",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Run Chandra OCR 2 end-to-end on the AMD XDNA2 NPU (TypeScript + Rust, no Python, no ONNX).",
+  "license": "Apache-2.0",
+  "repository": "github:rhanka/chandra-npu",
+  "type": "module",
+  "workspaces": ["server"]
+}

@@ -1,0 +1,11 @@
+[package]
+name = "chandra-core"
+description = "Rust host runtime for Chandra 2 OCR on the AMD XDNA2 NPU: safetensors loading, INT8/W4 quant, decode loop, kernel FFI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Dependencies are added per lot (L0+) once the Rust toolchain and crates.io
+# fetch are verified. Kept empty so the workspace builds from a clean checkout.
+[dependencies]
